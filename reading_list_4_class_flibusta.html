@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Список литературы — 4 класс («Школа России») — Flibusta FB2</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+        <div class="space-y-1 min-w-0">
+          <h1 class="text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)]">
+            Список литературы для самостоятельного чтения (4 класс, «Школа России»)
+          </h1>
+          <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+            Прямые ссылки на скачивание <span class="font-mono">.fb2</span> с основного сайта Флибусты и зеркал · 36 произведений
+          </p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="progressBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] tabular-nums">
+            Прочитано: 0 / 36
+          </span>
+        </div>
+      </div>
+
+      <!-- Progress bar -->
+      <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+        <div id="progressBar" class="h-full bg-[var(--primary)] transition-all duration-300" style="width: 0%"></div>
+      </div>
+
+      <!-- Mirror & Copy Bar -->
+      <div class="pt-3 border-t border-[var(--border)] flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-[var(--muted-foreground)] font-medium">Домен для копирования и страниц книг:</span>
+          <select id="domainSelect" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)] text-xs focus:outline-none">
+            <option value="https://flibusta.is">flibusta.is (основной)</option>
+            <option value="https://flibusta.site">flibusta.site (зеркало)</option>
+            <option value="https://flibusta.lib">flibusta.lib (зеркало)</option>
+            <option value="https://flibusta.me">flibusta.me (зеркало)</option>
+          </select>
+          <input
+            id="customDomain"
+            type="text"
+            placeholder="Своё зеркало (напр. flibusta.xyz)"
+            class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] border border-[var(--border)] text-xs w-52 focus:outline-none"
+          />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="copyAllBtn"
+            type="button"
+            class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition cursor-pointer"
+          >
+            Скопировать все 36 ссылок (.fb2)
+          </button>
+          <button
+            id="resetChecksBtn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition cursor-pointer"
+          >
+            Сбросить отметки
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Search & Filters -->
+    <div class="flex flex-col sm:flex-row gap-2.5">
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="Поиск по автору или названию..."
+        class="flex-1 min-w-0 px-3 py-2 rounded-lg bg-[var(--card)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] border border-[var(--border)] text-xs sm:text-sm focus:outline-none"
+      />
+      <div class="flex items-center gap-2 overflow-x-auto whitespace-nowrap pb-0.5">
+        <select id="sectionFilter" class="px-2.5 py-2 rounded-lg bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] text-xs focus:outline-none">
+          <option value="all">Все разделы</option>
+          <option value="classic">Отечественная классика</option>
+          <option value="scifi">Фантастика, юмор и приключения</option>
+          <option value="foreign">Зарубежная литература</option>
+        </select>
+        <select id="statusFilter" class="px-2.5 py-2 rounded-lg bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] text-xs focus:outline-none">
+          <option value="all">Все книги</option>
+          <option value="unread">Непрочитанные</option>
+          <option value="read">Прочитанные</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Books Container -->
+    <main id="booksContainer" class="space-y-5"></main>
+
+    <!-- Notes -->
+    <footer class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2 text-xs text-[var(--muted-foreground)]">
+      <div class="font-semibold text-[var(--foreground)]">Примечания</div>
+      <ul class="list-disc pl-4 space-y-1">
+        <li>
+          <strong class="text-[var(--foreground)]">«Честное слово»</strong> — автор этого рассказа <strong>Л. Пантелеев</strong> (в школьных списках его иногда ошибочно относят к А. П. Гайдару); ссылки ведут на произведение Л. Пантелеева.
+        </li>
+        <li>
+          <strong class="text-[var(--foreground)]">«Приключения Толи Клюквина»</strong> Н. Н. Носова и <strong class="text-[var(--foreground)]">«Тёплый хлеб»</strong> К. Г. Паустовского отсутствуют на Флибусте как отдельные файлы, поэтому указаны сборники, в которые эти произведения входят.
+        </li>
+        <li>
+          Идентификаторы книг (<span class="font-mono">/b/&lt;id&gt;/fb2</span>) одинаковы на основном домене <span class="font-mono">flibusta.is</span> и всех зеркалах. Если какой-то домен недоступен, используйте соседнюю кнопку зеркала или введите рабочее зеркало в поле сверху.
+        </li>
+      </ul>
+    </footer>
+
+  </div>
+
+  <script>
+    const SECTIONS = [
+      { id: "classic", title: "Отечественная классика и повести" },
+      { id: "scifi", title: "Детская фантастика, юмор и приключения" },
+      { id: "foreign", title: "Зарубежная литература" },
+    ];
+
+    const BOOKS = [
+      // Отечественная классика и повести
+      { id: "218955", section: "classic", author: "А. С. Пушкин", title: "Сказка о золотом петушке", size: "10 КБ", note: "" },
+      { id: "181535", section: "classic", author: "А. С. Пушкин", title: "Сказка о попе и работнике его Балде", size: "856 КБ", note: "с иллюстрациями" },
+      { id: "150329", section: "classic", author: "А. С. Пушкин", title: "Песнь о вещем Олеге", size: "427 КБ", note: "с иллюстрациями" },
+      { id: "130956", section: "classic", author: "А. П. Чехов", title: "Каштанка", size: "100 КБ", note: "" },
+      { id: "169337", section: "classic", author: "А. П. Чехов", title: "Беглец", size: "62 КБ", note: "" },
+      { id: "10539",  section: "classic", author: "А. П. Чехов", title: "Детвора", size: "10 КБ", note: "" },
+      { id: "149007", section: "classic", author: "Д. Н. Мамин-Сибиряк", title: "Приёмыш", size: "35 КБ", note: "" },
+      { id: "149060", section: "classic", author: "Д. В. Григорович", title: "Гуттаперчевый мальчик", size: "1,1 МБ", note: "" },
+      { id: "110929", section: "classic", author: "А. Погорельский", title: "Чёрная курица, или Подземные жители", size: "916 КБ", note: "" },
+      { id: "110934", section: "classic", author: "В. Ф. Одоевский", title: "Городок в табакерке", size: "384 КБ", note: "" },
+      { id: "433438", section: "classic", author: "К. Г. Паустовский", title: "Тёплый хлеб", size: "1,5 МБ", note: "в составе одноимённого сборника" },
+      { id: "419068", section: "classic", author: "К. Г. Паустовский", title: "Заячьи лапы", size: "169 КБ", note: "" },
+      { id: "656879", section: "classic", author: "А. И. Куприн", title: "Белый пудель", size: "2,1 МБ", note: "с иллюстрациями" },
+      { id: "67551",  section: "classic", author: "А. И. Куприн", title: "Чудесный доктор", size: "31 КБ", note: "" },
+      { id: "17600",  section: "classic", author: "А. П. Гайдар", title: "Голубая чашка", size: "79 КБ", note: "" },
+      { id: "103588", section: "classic", author: "А. П. Гайдар", title: "Тимур и его команда", size: "272 КБ", note: "" },
+      { id: "41563",  section: "classic", author: "Л. Пантелеев (в списке: А. П. Гайдар)", title: "Честное слово", size: "12 КБ", note: "автор — Л. Пантелеев" },
+      { id: "148377", section: "classic", author: "Л. А. Кассиль", title: "Огнеопасный груз", size: "127 КБ", note: "" },
+      { id: "148376", section: "classic", author: "Л. А. Кассиль", title: "У классной доски", size: "74 КБ", note: "" },
+
+      // Детская фантастика, юмор и приключения
+      { id: "172833", section: "scifi", author: "Н. Н. Носов", title: "Витя Малеев в школе и дома", size: "1,2 МБ", note: "худ. Ю. Позин" },
+      { id: "572697", section: "scifi", author: "Н. Н. Носов", title: "Приключения Толи Клюквина", size: "сборник", note: "в сборнике «Все рассказы»" },
+      { id: "140813", section: "scifi", author: "Л. И. Лагин", title: "Старик Хоттабыч", size: "2,1 МБ", note: "" },
+      { id: "871030", section: "scifi", author: "В. Губарев", title: "Королевство кривых зеркал", size: "8,0 МБ", note: "" },
+      { id: "543109", section: "scifi", author: "Е. С. Велтистов", title: "Приключения Электроника", size: "291 КБ", note: "" },
+      { id: "73679",  section: "scifi", author: "Е. С. Велтистов", title: "Рэсси — неуловимый друг", size: "258 КБ", note: "" },
+      { id: "67074",  section: "scifi", author: "Ю. И. Коваль", title: "Приключения Васи Куролесова", size: "214 КБ", note: "" },
+      { id: "9654",   section: "scifi", author: "К. Булычёв", title: "Путешествие Алисы", size: "669 КБ", note: "худ. Е. Мигунов" },
+      { id: "423598", section: "scifi", author: "Е. Л. Шварц", title: "Сказка о потерянном времени", size: "177 КБ", note: "" },
+
+      // Зарубежная литература
+      { id: "625204", section: "foreign", author: "Марк Твен", title: "Приключения Тома Сойера", size: "1,4 МБ", note: "худ. В. Горяев" },
+      { id: "361697", section: "foreign", author: "Даниель Дефо", title: "Робинзон Крузо", size: "1,6 МБ", note: "" },
+      { id: "279103", section: "foreign", author: "Джонатан Свифт", title: "Путешествия Гулливера", size: "673 КБ", note: "" },
+      { id: "110940", section: "foreign", author: "Астрид Линдгрен", title: "Малыш и Карлсон", size: "2,9 МБ", note: "трилогия" },
+      { id: "279153", section: "foreign", author: "Астрид Линдгрен", title: "Пеппи Длинныйчулок", size: "777 КБ", note: "трилогия" },
+      { id: "153651", section: "foreign", author: "Сельма Лагерлёф", title: "Удивительное путешествие Нильса Хольгерссона с дикими гусями", size: "2,0 МБ", note: "" },
+      { id: "79276",  section: "foreign", author: "Антуан де Сент-Экзюпери", title: "Маленький принц", size: "1,3 МБ", note: "" },
+      { id: "163283", section: "foreign", author: "Эно Рауд", title: "Муфта, Полботинка и Моховая Борода", size: "1,2 МБ", note: "книга 1, худ. Э. Вальтер" },
+    ];
+
+    const STORAGE_KEY = "reading_list_4_class_checked_v1";
+    let checkedSet = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      if (Array.isArray(saved)) checkedSet = new Set(saved);
+    } catch (_) {}
+
+    const domainSelect = document.getElementById("domainSelect");
+    const customDomain = document.getElementById("customDomain");
+    const searchInput = document.getElementById("searchInput");
+    const sectionFilter = document.getElementById("sectionFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const booksContainer = document.getElementById("booksContainer");
+    const progressBadge = document.getElementById("progressBadge");
+    const progressBar = document.getElementById("progressBar");
+    const copyAllBtn = document.getElementById("copyAllBtn");
+    const resetChecksBtn = document.getElementById("resetChecksBtn");
+
+    function normalizeDomain(raw) {
+      const trimmed = raw.trim().replace(/\/+$/, "");
+      if (!trimmed) return "";
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return "https://" + trimmed;
+    }
+
+    function getActiveDomain() {
+      const custom = normalizeDomain(customDomain.value);
+      return custom || domainSelect.value;
+    }
+
+    function saveChecked() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...checkedSet]));
+      } catch (_) {}
+    }
+
+    function updateProgress() {
+      const count = checkedSet.size;
+      const total = BOOKS.length;
+      progressBadge.textContent = `Прочитано: ${count} / ${total}`;
+      progressBar.style.width = `${Math.round((count / total) * 100)}%`;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase().replace(/ё/g, "е");
+      const secFilter = sectionFilter.value;
+      const stFilter = statusFilter.value;
+      const activeDomain = getActiveDomain();
+      const custom = normalizeDomain(customDomain.value);
+
+      const filtered = BOOKS.filter((b) => {
+        if (secFilter !== "all" && b.section !== secFilter) return false;
+        const isRead = checkedSet.has(b.id);
+        if (stFilter === "read" && !isRead) return false;
+        if (stFilter === "unread" && isRead) return false;
+        if (q) {
+          const hay = `${b.author} ${b.title} ${b.note}`.toLowerCase().replace(/ё/g, "е");
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        booksContainer.innerHTML = `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-8 text-center text-sm text-[var(--muted-foreground)]">
+            По вашему запросу ничего не найдено.
+          </div>
+        `;
+        return;
+      }
+
+      const htmlParts = [];
+      for (const sec of SECTIONS) {
+        const secBooks = filtered.filter((b) => b.section === sec.id);
+        if (secBooks.length === 0) continue;
+
+        const rows = secBooks.map((b) => {
+          const isRead = checkedSet.has(b.id);
+          const customBtn = custom
+            ? `<a href="${escapeHtml(custom)}/b/${b.id}/fb2" target="_blank" rel="noopener noreferrer"
+                 class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition">
+                 FB2 (${escapeHtml(custom.replace(/^https?:\/\//i, ""))})
+               </a>`
+            : "";
+
+          return `
+            <div class="p-3.5 sm:px-4 sm:py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-t border-[var(--border)] first:border-t-0">
+              <label class="flex items-start gap-3 min-w-0 cursor-pointer flex-1">
+                <input
+                  type="checkbox"
+                  data-id="${b.id}"
+                  ${isRead ? "checked" : ""}
+                  class="mt-1 h-4 w-4 rounded accent-[var(--primary)] shrink-0 cursor-pointer"
+                />
+                <div class="min-w-0 space-y-0.5">
+                  <div class="text-sm font-medium leading-snug ${isRead ? "line-through text-[var(--muted-foreground)]" : "text-[var(--foreground)]"}">
+                    «${escapeHtml(b.title)}»
+                  </div>
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--muted-foreground)]">
+                    <span>${escapeHtml(b.author)}</span>
+                    <span>·</span>
+                    <span class="font-mono">${escapeHtml(b.size)}</span>
+                    ${b.note ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs">${escapeHtml(b.note)}</span>` : ""}
+                  </div>
+                </div>
+              </label>
+
+              <div class="flex flex-wrap items-center gap-1.5 pl-7 lg:pl-0 shrink-0">
+                ${customBtn}
+                <a href="https://flibusta.is/b/${b.id}/fb2" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition"
+                   title="Скачать FB2 с основного сайта flibusta.is">
+                  FB2 · flibusta.is
+                </a>
+                <a href="https://flibusta.site/b/${b.id}/fb2" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition"
+                   title="Скачать FB2 с зеркала flibusta.site">
+                  flibusta.site
+                </a>
+                <a href="https://flibusta.lib/b/${b.id}/fb2" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:opacity-90 transition"
+                   title="Скачать FB2 с зеркала flibusta.lib">
+                  flibusta.lib
+                </a>
+                <a href="${escapeHtml(activeDomain)}/b/${b.id}" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center px-2 py-1 rounded-md text-xs text-[var(--link)] hover:underline"
+                   title="Открыть страницу книги на выбранном домене">
+                  Страница ↗
+                </a>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        htmlParts.push(`
+          <section class="bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden">
+            <div class="px-4 py-2.5 bg-[var(--content)] border-b border-[var(--border)] flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(sec.title)}</h2>
+              <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${secBooks.length} шт.</span>
+            </div>
+            <div>${rows}</div>
+          </section>
+        `);
+      }
+
+      booksContainer.innerHTML = htmlParts.join("");
+      updateProgress();
+    }
+
+    booksContainer.addEventListener("change", (e) => {
+      const cb = e.target.closest('input[type="checkbox"][data-id]');
+      if (!cb) return;
+      const id = cb.dataset.id;
+      if (cb.checked) checkedSet.add(id);
+      else checkedSet.delete(id);
+      saveChecked();
+      render();
+    });
+
+    searchInput.addEventListener("input", render);
+    sectionFilter.addEventListener("change", render);
+    statusFilter.addEventListener("change", render);
+    domainSelect.addEventListener("change", render);
+    customDomain.addEventListener("input", render);
+
+    copyAllBtn.addEventListener("click", async () => {
+      const domain = getActiveDomain();
+      const lines = BOOKS.map((b) => `${domain}/b/${b.id}/fb2`).join("\n");
+      try {
+        await navigator.clipboard.writeText(lines);
+        const orig = copyAllBtn.textContent;
+        copyAllBtn.textContent = "Скопировано (36 ссылок)!";
+        setTimeout(() => { copyAllBtn.textContent = orig; }, 1800);
+      } catch (_) {
+        window.prompt("Скопируйте ссылки:", lines);
+      }
+    });
+
+    resetChecksBtn.addEventListener("click", () => {
+      checkedSet.clear();
+      saveChecked();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
